@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="English" />
+  <meta name="theme-color" content="#18202E" />
+  <title>English по Бебрису</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Russo+One&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>English по Бебрису</h1>
+      <span class="sync" id="sync">Загружаю…</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button role="tab" data-tab="today" id="tab-today"><span class="ic" aria-hidden="true">◉</span>Сегодня</button>
+      <button role="tab" data-tab="words" id="tab-words"><span class="ic" aria-hidden="true">Aa</span>Слова</button>
+      <button role="tab" data-tab="books" id="tab-books"><span class="ic" aria-hidden="true">▤</span>Книги</button>
+      <button role="tab" data-tab="more" id="tab-more"><span class="ic" aria-hidden="true">⋯</span>Ещё</button>
+    </nav>
+
+    <!-- СЕГОДНЯ -->
+    <section class="view" id="v-today" role="tabpanel" aria-labelledby="tab-today">
+      <div class="card hero" id="hero"></div>
+      <div id="daystate"></div>
+      <div class="card" id="lesson-card"></div>
+      <div class="card" id="train-card"></div>
+      <div class="card">
+        <label class="f" for="note" id="note-label">Наблюдение дня</label>
+        <textarea id="note" placeholder="Что получилось, что мешало, что заметил"></textarea>
+        <span class="saved" id="note-saved"></span>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h3>Последние 14 дней</h3>
+          <span class="muted small">зелёный — день засчитан</span>
+        </div>
+        <div class="strip" id="strip"></div>
+      </div>
+    </section>
+
+    <!-- ТРЕНИРОВКА -->
+    <section class="view" id="v-train" hidden aria-label="Тренировка предложениями">
+      <div class="card" id="train"></div>
+    </section>
+
+    <!-- СЛОВА -->
+    <section class="view" id="v-words" role="tabpanel" aria-labelledby="tab-words" hidden>
+      <div class="card">
+        <h2>Добавить слова</h2>
+        <p class="small muted">Сфоткай страницы со словами и скинь в чат Antigravity — после синхронизации с GitHub они сами появятся здесь. Или добавь вручную ниже:</p>
+        <form class="row" id="man" style="flex-wrap:nowrap">
+          <input id="man-en" lang="en" placeholder="go to work" aria-label="По-английски" autocapitalize="off" />
+          <input id="man-ru" placeholder="ходить на работу" aria-label="По-русски" />
+          <button class="btn dark" type="submit" style="flex:none" aria-label="Добавить">+</button>
+        </form>
+        <details class="box-acc" id="bulk-details">
+          <summary>+ Добавить списком сразу несколько (слово — перевод)</summary>
+          <div class="stack">
+            <label class="f" for="bulk-lesson">Для урока
+              <select id="bulk-lesson"></select>
+            </label>
+            <textarea id="bulk-text" rows="4" placeholder="work — работать&#10;at home — дома&#10;every day — каждый день"></textarea>
+            <div class="row">
+              <button class="btn okb" type="button" id="bulk-add">Добавить список</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Мои слова</h2>
+          <span class="small muted num" id="w-stats"></span>
+        </div>
+        <div class="filters" id="w-filters"></div>
+        <ul class="wl" id="wl"></ul>
+      </div>
+    </section>
+
+    <!-- КНИГИ -->
+    <section class="view" id="v-books" role="tabpanel" aria-labelledby="tab-books" hidden>
+      <div class="card">
+        <h2>Путь Бебриса</h2>
+        <p class="small">«Английский с нуля» и рабочая тетрадь идут урок в урок: урок N в самоучителе, потом тесты к уроку N в тетради. Нажми на урок, чтобы отметить шаги.</p>
+      </div>
+      <div id="books"></div>
+    </section>
+
+    <!-- ЕЩЁ -->
+    <section class="view" id="v-more" role="tabpanel" aria-labelledby="tab-more" hidden>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>🅿️ Парковка</h2>
+          <span class="chip gold" id="pk-days"></span>
+        </div>
+        <p class="small">Новая идея? Запиши сюда и не трогай до даты разбора.</p>
+        <form class="row" id="pk-form" style="flex-wrap:nowrap">
+          <input id="pk-text" placeholder="Например: разговорный клуб по пятницам" aria-label="Новая идея" />
+          <button class="btn dark" type="submit" style="flex:none">Припарковать</button>
+        </form>
+        <label class="f" for="pk-date" style="max-width:210px">Дата разбора
+          <input type="date" id="pk-date" />
+        </label>
+        <ul class="notes" id="pk-list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Все наблюдения</h2>
+        <ul class="notes" id="all-notes"></ul>
+      </div>
+
+      <div class="card">
+        <h2>☁️ Синхронизация с GitHub</h2>
+        <p class="small muted">Хранит твои уроки, слова, заметки и Парковку в приватном репозитории (<code>data.json</code>), чтобы прогресс не зависел от памяти браузера и был доступен с iPhone и ноутбука.</p>
+        <div class="gh-status" id="gh-status">Пока сохраняется только на этом устройстве.</div>
+        <div class="stack">
+          <label class="f" for="gh-owner">GitHub логин
+            <input id="gh-owner" autocapitalize="off" autocomplete="off" placeholder="FaridRomelo" />
+          </label>
+          <label class="f" for="gh-repo">Приватный репозиторий для данных
+            <input id="gh-repo" autocapitalize="off" autocomplete="off" placeholder="english-tracker-data" />
+          </label>
+          <label class="f" for="gh-token">Fine-grained Token (только для этого репо)
+            <input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_..." />
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn" type="button" id="gh-save">Сохранить и синхронизировать</button>
+          <button class="btn ghost" type="button" id="gh-pull">Подтянуть с GitHub</button>
+          <button class="btn ghost" type="button" id="gh-off">Отключить</button>
+        </div>
+
+        <details class="box-acc">
+          <summary>Резервная копия файла и тема</summary>
+          <div class="stack">
+            <div class="row">
+              <button class="btn ghost" type="button" id="exp-btn">Скачать data.json</button>
+              <label class="btn ghost" for="imp-json" style="display:inline-block">Загрузить data.json</label>
+              <input id="imp-json" type="file" accept="application/json,.json" hidden />
+            </div>
+            <label class="f" for="theme-sel" style="max-width:210px">Тема оформления
+              <select id="theme-sel">
+                <option value="auto">Авто (как в iPhone)</option>
+                <option value="light">Светлая</option>
+                <option value="dark">Тёмная</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h3>Правила системы</h3>
+        <ol class="rules">
+          <li>Каждый день хотя бы 5 предложений. Это минимум, и он засчитывается.</li>
+          <li>Никогда не пропускать два дня подряд.</li>
+          <li>Один урок в день, максимум два. Больше — значит, завтра не будет сил.</li>
+          <li>Учиться днём, не после 22:00.</li>
+          <li>Новые идеи — на парковку до даты разбора.</li>
+          <li>Я человек, который каждый день говорит по-английски.</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
